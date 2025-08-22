@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "llama4-maverick": {
+      "command": "node",
+      "args": ["/Users/yobie_benjamin/Fynex_Ledger_Module/fynex-agentic/llama4-maverick-mcp/dist/index.js"],
+      "env": {
+        "NODE_ENV": "production",
+        "LLAMA_API_URL": "http://localhost:11434",
+        "LLAMA_MODEL_NAME": "llama3:latest"
+      }
+    }
+  }
+}
