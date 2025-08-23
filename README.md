@@ -1,1118 +1,843 @@
 # 🦙 Llama 4 Maverick MCP Server
 
+**Author**: Yobie Benjamin  
+**Version**: 0.9  
+**Date**: August 1, 2025
+
 A comprehensive Model Context Protocol (MCP) server that enables seamless integration of Llama models with Claude Desktop and other MCP-compatible clients. This server provides a bridge between local Llama models and AI assistants, enabling powerful tool use, function calling, and enhanced capabilities.
 
 ## 📚 Table of Contents
 
+- [What Would You Use This Llama MCP Server For?](#-what-would-you-use-this-llama-mcp-server-for)
 - [Overview](#-overview)
 - [Key Features](#-key-features)
 - [System Requirements](#-system-requirements)
 - [Complete Installation Guide](#-complete-installation-guide)
 - [Configuration Deep Dive](#-configuration-deep-dive)
-- [Usage & Experimentation Guide](#-usage--experimentation-guide)
 - [Available Tools](#-available-tools)
-- [Prompt Engineering](#-prompt-engineering)
-- [Advanced Features](#-advanced-features)
-- [Troubleshooting](#-troubleshooting)
+- [Usage & Experimentation Guide](#-usage--experimentation-guide)
+- [Real-World Examples](#-real-world-examples)
 - [Performance Optimization](#-performance-optimization)
+- [Troubleshooting](#-troubleshooting)
 - [Security Best Practices](#-security-best-practices)
-- [API Reference](#-api-reference)
 - [Contributing](#-contributing)
+
+## 🎯 What Would You Use This Llama MCP Server For?
+
+### The Power of Local AI + Claude Desktop
+
+This MCP server unlocks a revolutionary way to work with AI by combining the best of both worlds: **Claude's advanced reasoning capabilities** with **your own locally-hosted Llama models**. Here's what this enables:
+
+### 1. **Privacy-First AI Workflows** 🔒
+- **Sensitive Document Processing**: Process confidential documents, medical records, legal contracts, or proprietary code without sending data to the cloud
+- **Corporate Compliance**: Meet strict data residency requirements while still leveraging AI
+- **Personal Data Analysis**: Analyze personal finances, health data, or private communications locally
+- **Intellectual Property Protection**: Work with trade secrets, patents, or unreleased products
+
+**Example Use Case**: A law firm can use Claude Desktop to analyze confidential client documents using a local Llama model, ensuring complete data privacy while maintaining powerful AI capabilities.
+
+### 2. **Specialized Model Experimentation** 🧪
+- **Fine-Tuned Models**: Deploy your own fine-tuned Llama models for specific domains
+- **Custom Training**: Use models trained on your organization's data
+- **Model Comparison**: Switch between different Llama variants (7B, 13B, 70B) based on task requirements
+- **Parameter Tuning**: Experiment with temperature, top-p, and other generation parameters in real-time
+
+**Example Use Case**: A medical research team can use their fine-tuned medical Llama model through Claude Desktop for analyzing research papers and generating hypotheses.
+
+### 3. **Hybrid AI Architectures** 🔄
+- **Best of Both Worlds**: Use Claude for reasoning and planning, Llama for generation
+- **Load Balancing**: Offload certain tasks to local models to reduce API costs
+- **Fallback Systems**: Use local models when cloud services are unavailable
+- **Complementary Strengths**: Leverage each model's unique capabilities
+
+**Example Use Case**: Use Claude to plan a complex software architecture, then use a code-specialized Llama model to generate the implementation details.
+
+### 4. **Development and Testing Environment** 💻
+- **Rapid Prototyping**: Test AI features without API rate limits or costs
+- **Offline Development**: Work on AI applications without internet connectivity
+- **Debugging AI Behaviors**: Inspect and debug model responses with full control
+- **CI/CD Integration**: Include local model testing in your development pipeline
+
+**Example Use Case**: A software team can develop and test AI-powered features locally before deploying to production, ensuring consistent behavior.
+
+### 5. **Educational and Research Applications** 📚
+- **Teaching AI Concepts**: Demonstrate how language models work without cloud dependencies
+- **Research Experiments**: Conduct reproducible AI research with full control over models
+- **Student Projects**: Enable students to work with powerful models on limited budgets
+- **Academic Papers**: Generate consistent, reproducible results for publications
+
+**Example Use Case**: A university professor can demonstrate different model behaviors and parameters to students in real-time during lectures.
+
+### 6. **Creative and Content Generation** 🎨
+- **Consistent Character Voices**: Maintain character consistency in creative writing
+- **Specialized Content**: Generate technical documentation, marketing copy, or code
+- **Batch Processing**: Process large volumes of content without API limits
+- **Style Transfer**: Apply specific writing styles using fine-tuned models
+
+**Example Use Case**: A content agency can generate initial drafts for multiple clients using specialized models for each client's brand voice.
+
+### 7. **Real-Time and Edge Applications** ⚡
+- **Low Latency Requirements**: Eliminate network latency for time-critical applications
+- **Offline Capabilities**: Build applications that work without internet
+- **Edge Deployment**: Run AI on edge devices or local servers
+- **Predictable Performance**: Consistent response times without cloud variability
+
+**Example Use Case**: A manufacturing plant can use local AI for real-time quality control without depending on internet connectivity.
+
+### 8. **Cost Optimization** 💰
+- **No API Costs**: Eliminate per-token pricing for high-volume applications
+- **Predictable Expenses**: Fixed hardware costs instead of variable API fees
+- **Unlimited Usage**: No rate limits or quotas
+- **Resource Control**: Scale up or down based on your needs
+
+**Example Use Case**: A startup can prototype and validate AI features without incurring significant API costs during development.
+
+### 9. **Custom Tool Integration** 🛠️
+- **Database Queries**: Connect directly to local databases
+- **File System Access**: Process local files and directories
+- **System Integration**: Interact with local applications and services
+- **Hardware Control**: Interface with IoT devices or specialized hardware
+
+**Example Use Case**: An automation engineer can use Claude Desktop with local Llama to control and monitor industrial equipment through custom tools.
+
+### 10. **Compliance and Audit Requirements** 📋
+- **Complete Audit Trail**: Log every interaction and model response
+- **Version Control**: Pin specific model versions for reproducibility
+- **Data Governance**: Maintain complete control over data flow
+- **Regulatory Compliance**: Meet GDPR, HIPAA, or other regulatory requirements
+
+**Example Use Case**: A healthcare provider can maintain HIPAA compliance while using AI for patient data analysis.
 
 ## 🎯 Overview
 
-The Llama 4 Maverick MCP Server transforms your local Llama installation into a powerful backend service that can be accessed through MCP-compatible clients. This enables you to:
+The Llama 4 Maverick MCP Server transforms your local Llama installation into a powerful backend service that can be accessed through MCP-compatible clients. This enables you to leverage the full power of local AI while maintaining the sophisticated interface and capabilities of Claude Desktop.
 
-- **Leverage Local Computing**: Run Llama models on your own hardware without cloud dependencies
-- **Enhanced Capabilities**: Add tools, function calling, and structured outputs to Llama
-- **Seamless Integration**: Use Llama models within Claude Desktop or custom applications
-- **Experiment Freely**: Test different models, parameters, and configurations
-- **Build Custom Tools**: Extend functionality with your own tools and prompts
-
-### How It Works
+### Architecture Overview
 
 ```mermaid
-graph LR
-    A[Claude Desktop] -->|MCP Protocol| B[MCP Server]
-    B --> C[Llama Service]
-    C --> D[Ollama/Llama Model]
-    B --> E[Tools & Functions]
-    B --> F[Prompts & Resources]
-    E --> G[Code Execution]
-    E --> H[File System]
-    E --> I[Web Search]
+graph TB
+    subgraph "Your Local Environment"
+        A[Claude Desktop] -->|MCP Protocol| B[MCP Server]
+        B --> C[Llama Service]
+        C --> D[Ollama Runtime]
+        D --> E[Llama Models]
+        B --> F[Tool System]
+        F --> G[File System]
+        F --> H[Code Executor]
+        F --> I[Web Search]
+        F --> J[Database]
+        B --> K[Prompt Manager]
+        B --> L[Resource Manager]
+    end
+    
+    subgraph "Benefits"
+        M[Privacy: Data Never Leaves Your Machine]
+        N[Control: Full Model Configuration]
+        O[Cost: No API Fees]
+        P[Speed: No Network Latency]
+    end
 ```
 
 ## 🚀 Key Features
 
 ### Core Capabilities
-- ✅ **Multiple Llama Model Support**: Works with any Ollama-compatible model
-- ✅ **Real-time Streaming**: Stream responses for better user experience
-- ✅ **Function Calling**: Native tool use and function execution
-- ✅ **Rich Tool Ecosystem**: 10+ built-in tools ready to use
-- ✅ **Prompt Templates**: Pre-configured prompts for common tasks
-- ✅ **Resource Management**: Access documentation and examples
-- ✅ **Comprehensive Logging**: Detailed logs for debugging and monitoring
-- ✅ **Error Recovery**: Robust error handling and fallback mechanisms
+- ✅ **Multiple Model Support**: Switch between Llama 3, Llama 2, CodeLlama, and more
+- ✅ **Streaming Responses**: Real-time token generation for better UX
+- ✅ **Function Calling**: Native tool use with automatic parameter validation
+- ✅ **Rich Tool Ecosystem**: 10+ built-in tools, easily extensible
+- ✅ **Prompt Management**: Template system for consistent interactions
+- ✅ **Resource Access**: Serve documentation, examples, and data
+- ✅ **Comprehensive Logging**: Debug and monitor all operations
+- ✅ **Error Recovery**: Graceful handling of failures
 
-### Experimental Features
-- 🧪 **Multi-modal Support**: Ready for vision models (Llama 4 Vision)
-- 🧪 **Custom Model Parameters**: Fine-tune generation settings
-- 🧪 **Memory Management**: Context window optimization
-- 🧪 **Parallel Processing**: Handle multiple requests concurrently
+### Advanced Features
+- 🚀 **Hot Reload**: Change configurations without restarting
+- 🚀 **Model Caching**: Faster response times after warm-up
+- 🚀 **Parallel Processing**: Handle multiple requests simultaneously
+- 🚀 **Memory Management**: Optimize context window usage
+- 🚀 **Custom Middleware**: Add your own processing layers
+- 🚀 **Metrics Collection**: Monitor performance and usage
 
 ## 💻 System Requirements
 
 ### Minimum Requirements
-- **OS**: macOS 10.15+, Windows 10+, Ubuntu 20.04+
-- **CPU**: 4 cores (8 threads recommended)
-- **RAM**: 8GB (16GB recommended for larger models)
-- **Storage**: 10GB free space for models
-- **Node.js**: Version 18.0.0 or higher
-- **Network**: Stable internet for initial model download
+| Component | Minimum | Recommended | Optimal |
+|-----------|---------|-------------|---------|
+| **CPU** | 4 cores | 8 cores | 16+ cores |
+| **RAM** | 8GB | 16GB | 32GB+ |
+| **Storage** | 10GB SSD | 50GB SSD | 100GB+ NVMe |
+| **GPU** | Not required | 4GB VRAM | 8GB+ VRAM |
+| **OS** | macOS 10.15+, Windows 10+, Ubuntu 20.04+ | Latest stable | Latest stable |
+| **Node.js** | v18.0.0 | v20.0.0 | Latest LTS |
 
-### Recommended Setup for Experimentation
-- **CPU**: Apple Silicon M1/M2/M3 or Intel i7/AMD Ryzen 7
-- **RAM**: 32GB for running 13B+ parameter models
-- **GPU**: NVIDIA GPU with 8GB+ VRAM (optional, for acceleration)
-- **Storage**: SSD with 50GB+ free space
+### Model Requirements by Size
+| Model | Parameters | RAM Required | Storage | Use Case |
+|-------|------------|--------------|---------|----------|
+| TinyLlama | 1.1B | 2GB | 2GB | Quick responses, testing |
+| Llama 3 8B | 8B | 8GB | 4.5GB | General purpose |
+| Llama 3 13B | 13B | 16GB | 7.5GB | Advanced tasks |
+| Llama 3 70B | 70B | 48GB | 40GB | Professional use |
+| CodeLlama | 7B-34B | 8-32GB | 4-20GB | Code generation |
 
 ## 📦 Complete Installation Guide
 
-### Step 1: Prerequisites Installation
-
-#### 1.1 Install Node.js
-
-**macOS (using Homebrew):**
-```bash
-brew install node
-```
-
-**Windows (using Chocolatey):**
-```powershell
-choco install nodejs
-```
-
-**Linux (Ubuntu/Debian):**
-```bash
-curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
-sudo apt-get install -y nodejs
-```
-
-**Verify installation:**
-```bash
-node --version  # Should show v18.0.0 or higher
-npm --version   # Should show v9.0.0 or higher
-```
-
-#### 1.2 Install Ollama
-
-**macOS:**
-```bash
-curl -fsSL https://ollama.ai/install.sh | sh
-```
-
-**Windows:**
-Download and run the installer from [https://ollama.ai/download/windows](https://ollama.ai/download/windows)
-
-**Linux:**
-```bash
-curl -fsSL https://ollama.ai/install.sh | sh
-```
-
-**Verify Ollama installation:**
-```bash
-ollama --version
-```
-
-### Step 2: Install Llama Models
-
-#### 2.1 Available Models for Experimentation
-
-```bash
-# Small models (good for testing, 7B parameters)
-ollama pull llama2:7b
-ollama pull codellama:7b
-ollama pull mistral:7b
-
-# Medium models (better quality, 13B parameters)
-ollama pull llama2:13b
-ollama pull codellama:13b
-
-# Large models (best quality, 70B parameters - requires significant RAM)
-ollama pull llama2:70b
-
-# Latest models (if available)
-ollama pull llama3:latest
-ollama pull llama3.1:latest
-
-# Custom/Fine-tuned models
-ollama pull your-custom-model:latest
-```
-
-#### 2.2 Model Selection Guide
-
-| Model | Size | RAM Required | Use Case | Response Quality |
-|-------|------|--------------|----------|-----------------|
-| llama2:7b | 4GB | 8GB | Quick responses, testing | Good |
-| llama2:13b | 8GB | 16GB | Balanced performance | Better |
-| codellama:7b | 4GB | 8GB | Code generation | Specialized |
-| llama2:70b | 40GB | 48GB+ | Best quality | Excellent |
-| mistral:7b | 4GB | 8GB | General purpose | Very Good |
-
-### Step 3: MCP Server Installation
-
-#### 3.1 Clone and Setup
+### Quick Start (5 minutes)
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/llama4-maverick-mcp.git
+git clone https://github.com/yobieben/llama4-maverick-mcp.git
 cd llama4-maverick-mcp
 
-# Or if you have the files locally
-cd /Users/yobie_benjamin/Fynex_ledger_module/fynex-agentic/llama4-maverick-mcp
-
 # Run the automated setup
-chmod +x setup.sh
-./setup.sh
+./quickstart.sh
+
+# Start the server
+./start.sh
 ```
 
-#### 3.2 Manual Setup (Alternative)
+### Detailed Installation
+
+#### Step 1: Install Prerequisites
+
+**Node.js Installation:**
+
+macOS:
+```bash
+# Using Homebrew
+brew install node
+
+# Or using MacPorts
+sudo port install nodejs18
+```
+
+Windows:
+```powershell
+# Using Chocolatey
+choco install nodejs
+
+# Or download from https://nodejs.org
+```
+
+Linux:
+```bash
+# Ubuntu/Debian
+curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash -
+sudo apt-get install -y nodejs
+
+# Fedora/RHEL
+sudo dnf install nodejs
+
+# Arch
+sudo pacman -S nodejs npm
+```
+
+#### Step 2: Install Ollama
+
+**Automated Installation:**
+```bash
+# macOS and Linux
+curl -fsSL https://ollama.com/install.sh | sh
+
+# Windows - Download from:
+# https://ollama.com/download/windows
+```
+
+**Manual Installation:**
+
+macOS:
+```bash
+brew install ollama
+```
+
+Linux:
+```bash
+# Download binary
+wget https://github.com/ollama/ollama/releases/latest/download/ollama-linux-amd64
+chmod +x ollama-linux-amd64
+sudo mv ollama-linux-amd64 /usr/local/bin/ollama
+```
+
+#### Step 3: Set Up the MCP Server
 
 ```bash
+# Clone repository
+git clone https://github.com/yobieben/llama4-maverick-mcp.git
+cd llama4-maverick-mcp
+
 # Install dependencies
 npm install
 
-# Copy environment configuration
-cp .env.example .env
-
-# Build the TypeScript project
+# Build the project
 npm run build
 
-# Create necessary directories
-mkdir -p logs
-mkdir -p cache
-mkdir -p temp
+# Configure environment
+cp .env.example .env
+# Edit .env with your preferences
 ```
 
-### Step 4: Configuration
+#### Step 4: Download Llama Models
 
-#### 4.1 Basic Configuration
-
-Edit `.env` file:
 ```bash
-nano .env  # or use your preferred editor
+# Start Ollama service
+ollama serve
+
+# In a new terminal, pull models
+ollama pull llama3:latest        # 8B model, recommended
+ollama pull codellama:latest     # For code generation
+ollama pull llama3:70b           # Large model (requires 48GB+ RAM)
+ollama pull tinyllama:latest     # Tiny model for testing
+
+# List available models
+ollama list
 ```
 
-**Essential settings:**
-```env
-# Model Selection (IMPORTANT - must match your pulled model)
-LLAMA_MODEL_NAME=llama2:7b  # Change to your model
+#### Step 5: Configure Claude Desktop
 
-# Ollama Connection
+Add to Claude Desktop configuration:
+
+**macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
+```json
+{
+  "mcpServers": {
+    "llama4-maverick": {
+      "command": "node",
+      "args": ["/absolute/path/to/llama4-maverick-mcp/dist/index.js"],
+      "env": {
+        "NODE_ENV": "production",
+        "LLAMA_MODEL_NAME": "llama3:latest"
+      }
+    }
+  }
+}
+```
+
+**Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
+```json
+{
+  "mcpServers": {
+    "llama4-maverick": {
+      "command": "node",
+      "args": ["C:\\path\\to\\llama4-maverick-mcp\\dist\\index.js"],
+      "env": {
+        "NODE_ENV": "production",
+        "LLAMA_MODEL_NAME": "llama3:latest"
+      }
+    }
+  }
+}
+```
+
+## ⚙️ Configuration Deep Dive
+
+### Environment Variables
+
+Create a `.env` file with your configuration:
+
+```bash
+# ============================================
+# OLLAMA CONFIGURATION
+# ============================================
+# Ollama API endpoint
 LLAMA_API_URL=http://localhost:11434
 
-# Server Settings
+# Model selection (examples below)
+LLAMA_MODEL_NAME=llama3:latest
+# LLAMA_MODEL_NAME=llama3:70b
+# LLAMA_MODEL_NAME=codellama:latest
+# LLAMA_MODEL_NAME=your-custom-model:latest
+
+# Optional API key for secured Ollama instances
+LLAMA_API_KEY=
+
+# ============================================
+# MCP SERVER CONFIGURATION
+# ============================================
+# Server settings
 MCP_SERVER_PORT=3000
-MCP_LOG_LEVEL=info  # debug for troubleshooting
-
-# Performance Tuning
-MAX_CONTEXT_LENGTH=4096  # Adjust based on model
-REQUEST_TIMEOUT_MS=60000  # Increase for larger models
-```
-
-#### 4.2 Advanced Configuration for Experiments
-
-```env
-# Model Parameters (experiment with these)
-TEMPERATURE=0.7        # 0.1-2.0: Lower = focused, Higher = creative
-TOP_P=0.9             # 0.1-1.0: Nucleus sampling threshold
-TOP_K=40              # 1-100: Vocabulary filtering
-REPEAT_PENALTY=1.1    # 1.0-2.0: Reduce repetition
-SEED=42               # Fixed seed for reproducible outputs
-
-# Feature Flags
-ENABLE_STREAMING=true        # Real-time response streaming
-ENABLE_FUNCTION_CALLING=true # Tool use capability
-ENABLE_CODE_EXECUTION=false  # Security: Enable carefully
-ENABLE_VISION=false          # For multimodal models
-
-# Performance
-MAX_CONCURRENT_REQUESTS=5   # Parallel request handling
-CACHE_TTL=3600              # Response cache (seconds)
-CACHE_ENABLED=true          # Enable response caching
+MCP_SERVER_HOST=localhost
+MCP_LOG_LEVEL=info  # debug, info, warn, error
 
 # Security
-MCP_ENABLE_AUTH=false       # Authentication for production
-MCP_API_KEY=your-secret-key
-FILE_SYSTEM_BASE_PATH=/path/to/safe/directory
+MCP_ENABLE_AUTH=false
+MCP_API_KEY=your_secret_key_here
+
+# ============================================
+# PERFORMANCE TUNING
+# ============================================
+# Maximum context window (tokens)
+MAX_CONTEXT_LENGTH=128000
+
+# Concurrent request handling
+MAX_CONCURRENT_REQUESTS=10
+
+# Request timeout (milliseconds)
+REQUEST_TIMEOUT_MS=30000
+
+# ============================================
+# FEATURE FLAGS
+# ============================================
+# Enable/disable features
+ENABLE_STREAMING=true
+ENABLE_FUNCTION_CALLING=true
+ENABLE_VISION=false  # For future Llama vision models
+ENABLE_CODE_EXECUTION=false  # Security risk - enable with caution
+
+# ============================================
+# MODEL PARAMETERS
+# ============================================
+# Generation parameters
+TEMPERATURE=0.7      # 0.0 (deterministic) to 2.0 (creative)
+TOP_P=0.9           # Nucleus sampling threshold
+TOP_K=40            # Top-k sampling
+REPEAT_PENALTY=1.1  # Penalize repetitions
+SEED=42             # For reproducible outputs
+
+# ============================================
+# FILE SYSTEM
+# ============================================
+# Base path for file operations
+FILE_SYSTEM_BASE_PATH=/Users/yourusername/Documents
+
+# ============================================
+# DATABASE (Optional)
+# ============================================
+DATABASE_URL=postgresql://localhost/mydb
+DATABASE_POOL_SIZE=10
 ```
 
-### Step 5: Integration with Claude Desktop
+### Model Selection Guide
 
-#### 5.1 Locate Claude Configuration
+| Model | Best For | Speed | Quality | RAM |
+|-------|----------|-------|---------|-----|
+| `tinyllama:latest` | Testing, quick responses | ⚡⚡⚡⚡⚡ | ⭐⭐ | 2GB |
+| `llama3:7b` | General chat, simple tasks | ⚡⚡⚡⚡ | ⭐⭐⭐ | 8GB |
+| `llama3:latest` | Balanced performance | ⚡⚡⚡ | ⭐⭐⭐⭐ | 8GB |
+| `llama3:13b` | Complex reasoning | ⚡⚡ | ⭐⭐⭐⭐ | 16GB |
+| `llama3:70b` | Professional use | ⚡ | ⭐⭐⭐⭐⭐ | 48GB |
+| `codellama:latest` | Code generation | ⚡⚡⚡ | ⭐⭐⭐⭐⭐ | 8GB |
+| `codellama:34b` | Advanced coding | ⚡⚡ | ⭐⭐⭐⭐⭐ | 32GB |
 
-**macOS:**
-```bash
-open ~/Library/Application\ Support/Claude/
-```
+## 🛠️ Available Tools
 
-**Windows:**
-```powershell
-explorer %APPDATA%\Claude\
-```
+### Built-in Tools Reference
 
-**Linux:**
-```bash
-xdg-open ~/.config/Claude/
-```
+| Tool | Description | Parameters | Example Use |
+|------|-------------|------------|-------------|
+| **web_search** | Search the web | `query`, `maxResults` | "Search for latest AI news" |
+| **execute_code** | Run code safely | `language`, `code`, `timeout` | "Run this Python script" |
+| **read_file** | Read file contents | `path`, `encoding` | "Read config.json" |
+| **write_file** | Write to files | `path`, `content` | "Save this to notes.txt" |
+| **list_files** | List directory | `path`, `recursive` | "Show files in /projects" |
+| **database_query** | Execute SQL | `query`, `parameters` | "SELECT * FROM users" |
+| **calculate** | Math operations | `expression` | "Calculate 234 * 567" |
+| **datetime** | Date/time ops | `operation`, `format` | "What time is it?" |
+| **json_parse** | Parse JSON | `data`, `path` | "Extract 'name' from JSON" |
+| **http_request** | Make HTTP calls | `url`, `method`, `headers` | "GET https://api.example.com" |
 
-#### 5.2 Edit Configuration File
+### Creating Custom Tools
 
-Edit `claude_desktop_config.json`:
-```json
-{
-  "mcpServers": {
-    "llama-local": {
-      "command": "node",
-      "args": [
-        "/absolute/path/to/llama4-maverick-mcp/dist/index.js"
-      ],
-      "env": {
-        "LLAMA_MODEL_NAME": "llama2:7b",
-        "MCP_LOG_LEVEL": "info"
-      }
-    }
+Add your own tools by creating a new file in `src/tools/`:
+
+```typescript
+// src/tools/my-custom-tool.ts
+import { z } from 'zod';
+
+export class MyCustomTool {
+  name = 'my_custom_tool';
+  description = 'Does something custom';
+  
+  inputSchema = z.object({
+    param1: z.string().describe('First parameter'),
+    param2: z.number().optional().describe('Optional number'),
+  });
+  
+  async execute(args: any) {
+    // Your tool logic here
+    return {
+      success: true,
+      result: `Processed ${args.param1}`,
+    };
   }
 }
 ```
-
-**Multiple Model Configuration:**
-```json
-{
-  "mcpServers": {
-    "llama-7b": {
-      "command": "node",
-      "args": ["/path/to/mcp/dist/index.js"],
-      "env": {
-        "LLAMA_MODEL_NAME": "llama2:7b",
-        "TEMPERATURE": "0.7"
-      }
-    },
-    "llama-13b": {
-      "command": "node",
-      "args": ["/path/to/mcp/dist/index.js"],
-      "env": {
-        "LLAMA_MODEL_NAME": "llama2:13b",
-        "TEMPERATURE": "0.5",
-        "MCP_SERVER_PORT": "3001"
-      }
-    },
-    "codellama": {
-      "command": "node",
-      "args": ["/path/to/mcp/dist/index.js"],
-      "env": {
-        "LLAMA_MODEL_NAME": "codellama:7b",
-        "MCP_SERVER_PORT": "3002"
-      }
-    }
-  }
-}
-```
-
-#### 5.3 Restart Claude Desktop
-
-1. Completely quit Claude Desktop
-2. Start Ollama if not running: `ollama serve`
-3. Restart Claude Desktop
-4. Look for "MCP" indicator in Claude's interface
 
 ## 🧪 Usage & Experimentation Guide
 
 ### Basic Usage Examples
 
-#### 1. Testing Connection
-Once integrated, try these in Claude:
+**1. Simple Chat:**
 ```
-"Can you check if the Llama MCP server is working?"
-"What tools are available through the MCP server?"
-"Show me the current system information from the MCP server"
+User: "Hello, can you help me understand recursion?"
+Llama (via MCP): "I'd be happy to explain recursion! Recursion is..."
 ```
 
-#### 2. Using Tools
+**2. Tool Use:**
 ```
-"Search the web for recent AI developments"
-"Calculate the factorial of 12"
-"What's the current date and time?"
-"Read the file at ./test.txt"
+User: "Calculate the compound interest on $10,000 at 5% for 10 years"
+Llama (via MCP): "I'll calculate that for you using the calculator tool..."
+[Executes calculator tool]
+Result: $16,288.95
 ```
 
-#### 3. Code Generation
+**3. File Operations:**
 ```
-"Generate a Python function to sort a list"
-"Review this code for security issues: [paste code]"
-"Optimize this SQL query: [paste query]"
+User: "Read the package.json file and tell me the version"
+Llama (via MCP): "I'll read that file for you..."
+[Executes read_file tool]
+"The version is 1.0.0"
 ```
 
 ### Advanced Experimentation
 
-#### Experiment 1: Model Comparison
-
-Create different configurations for multiple models and compare outputs:
-
-```bash
-# Terminal 1: Run 7B model
-LLAMA_MODEL_NAME=llama2:7b npm start
-
-# Terminal 2: Run 13B model
-LLAMA_MODEL_NAME=llama2:13b MCP_SERVER_PORT=3001 npm start
-```
-
-Test with identical prompts to compare quality and speed.
-
-#### Experiment 2: Parameter Tuning
-
-Test different temperature settings:
+**1. Model Comparison:**
 ```javascript
-// Low temperature (0.1-0.3): Focused, deterministic
-TEMPERATURE=0.2 npm start
-
-// Medium temperature (0.5-0.7): Balanced
-TEMPERATURE=0.6 npm start
-
-// High temperature (0.8-1.5): Creative, varied
-TEMPERATURE=1.2 npm start
-```
-
-#### Experiment 3: Custom Tools
-
-Create your own tool in `src/tools/custom-tool.ts`:
-```typescript
-export class CustomTool {
-  async execute(args: any): Promise<any> {
-    // Your custom logic here
-    return { result: "Custom tool output" };
-  }
+// Compare responses from different models
+const models = ['llama3:7b', 'llama3:13b', 'codellama:latest'];
+for (const model of models) {
+  process.env.LLAMA_MODEL_NAME = model;
+  // Test same prompt with each model
 }
 ```
 
-Register it in `tool-manager.ts`:
-```typescript
-this.registerTool({
-  name: 'custom_tool',
-  description: 'My custom tool',
-  inputSchema: z.object({
-    input: z.string()
-  }),
-  execute: async (args) => this.customTool.execute(args)
-});
-```
-
-#### Experiment 4: Prompt Engineering
-
-Create specialized prompts in `src/prompts/`:
-```typescript
-this.registerPrompt({
-  name: 'experiment_prompt',
-  description: 'Experimental prompt for testing',
-  template: `You are an expert in {{domain}}.
-  
-Task: {{task}}
-Context: {{context}}
-  
-Provide a detailed response considering:
-1. Technical accuracy
-2. Practical applicability
-3. Potential limitations`
-});
-```
-
-### Performance Testing
-
-#### Benchmarking Script
-
-Create `benchmark.js`:
+**2. Parameter Tuning:**
 ```javascript
-const axios = require('axios');
-
-async function benchmark() {
-  const prompts = [
-    "Explain quantum computing",
-    "Write a Python function",
-    "Solve this math problem: 24 * 37"
-  ];
-  
-  for (const prompt of prompts) {
-    const start = Date.now();
-    await queryMCP(prompt);
-    const duration = Date.now() - start;
-    console.log(`Prompt: "${prompt}" - Time: ${duration}ms`);
-  }
-}
-
-async function queryMCP(prompt) {
-  // Your MCP query logic here
-}
-
-benchmark();
-```
-
-### Monitoring & Debugging
-
-#### 1. Enable Debug Logging
-```bash
-MCP_LOG_LEVEL=debug npm start
-```
-
-#### 2. Monitor Logs
-```bash
-# Real-time log monitoring
-tail -f logs/combined.log
-
-# Filter for errors
-grep ERROR logs/combined.log
-
-# Watch specific operations
-tail -f logs/combined.log | grep "tool execution"
-```
-
-#### 3. Performance Monitoring
-```bash
-# Monitor resource usage
-htop  # or top
-
-# Monitor Ollama
-ollama ps  # Show running models
-ollama list  # List available models
-```
-
-## 🛠️ Available Tools
-
-### Complete Tool Reference
-
-| Tool | Description | Parameters | Example Usage |
-|------|-------------|------------|---------------|
-| `web_search` | Search the web | `query`, `maxResults` | "Search for machine learning papers" |
-| `execute_code` | Run code safely | `language`, `code`, `timeout` | "Run this Python script" |
-| `read_file` | Read file contents | `path`, `encoding` | "Read config.json" |
-| `write_file` | Write to files | `path`, `content` | "Save this to output.txt" |
-| `list_files` | List directory | `path`, `recursive` | "List all files in ./src" |
-| `calculate` | Math operations | `expression` | "Calculate 15% of 2500" |
-| `datetime` | Date/time ops | `operation`, `format` | "What day is it in 30 days?" |
-| `database_query` | SQL queries | `query`, `parameters` | "Query the users table" |
-| `http_request` | API calls | `url`, `method`, `headers` | "GET https://api.example.com" |
-| `json_parse` | Parse JSON | `data`, `path` | "Extract the 'name' field" |
-
-### Tool Usage Examples
-
-#### Web Search Tool
-```javascript
-{
-  "tool": "web_search",
-  "arguments": {
-    "query": "latest developments in LLM optimization",
-    "maxResults": 10
-  }
-}
-```
-
-#### Code Execution Tool
-```javascript
-{
-  "tool": "execute_code",
-  "arguments": {
-    "language": "python",
-    "code": "import numpy as np\nprint(np.random.rand(5))",
-    "timeout": 5000
-  }
-}
-```
-
-#### File Operations
-```javascript
-// Read
-{
-  "tool": "read_file",
-  "arguments": {
-    "path": "./data/config.json",
-    "encoding": "utf8"
-  }
-}
-
-// Write
-{
-  "tool": "write_file",
-  "arguments": {
-    "path": "./output/results.txt",
-    "content": "Experiment results:\n..."
-  }
-}
-
-// List
-{
-  "tool": "list_files",
-  "arguments": {
-    "path": "./src",
-    "recursive": true
-  }
-}
-```
-
-## 📝 Prompt Engineering
-
-### Available Prompt Templates
-
-| Template | Purpose | Key Parameters |
-|----------|---------|----------------|
-| `code_review` | Analyze code quality | `code`, `language` |
-| `explain_code` | Explain code logic | `code` |
-| `generate_docs` | Create documentation | `code`, `style` |
-| `optimize_code` | Improve performance | `code`, `target` |
-| `debug_error` | Debug issues | `error`, `code`, `context` |
-| `generate_tests` | Create unit tests | `code`, `framework` |
-| `sql_query` | Generate SQL | `description`, `schema` |
-| `api_design` | Design REST APIs | `requirements`, `style` |
-
-### Custom Prompt Creation
-
-Add your own prompts to experiment with different approaches:
-
-```typescript
-// In src/prompts/custom-prompts.ts
-export const customPrompts = [
-  {
-    name: 'chain_of_thought',
-    template: `Let's solve this step by step.
-    
-Problem: {{problem}}
-
-Step 1: Understand the requirements
-[Your analysis]
-
-Step 2: Break down the problem
-[Components]
-
-Step 3: Develop solution
-[Implementation]
-
-Step 4: Verify and optimize
-[Validation]`
-  },
-  {
-    name: 'few_shot_learning',
-    template: `Learn from these examples:
-    
-Example 1: {{example1}}
-Output: {{output1}}
-
-Example 2: {{example2}}
-Output: {{output2}}
-
-Now apply to: {{input}}`
-  }
+// Experiment with generation parameters
+const configs = [
+  { temperature: 0.1, top_p: 0.9 },  // Focused
+  { temperature: 0.7, top_p: 0.9 },  // Balanced
+  { temperature: 1.5, top_p: 0.95 }, // Creative
 ];
 ```
 
-## 🚀 Advanced Features
-
-### 1. Streaming Responses
-
-Enable real-time streaming for better UX:
-```env
-ENABLE_STREAMING=true
-```
-
-Monitor streaming in your code:
-```javascript
-llamaService.on('token', (token) => {
-  process.stdout.write(token);
-});
-```
-
-### 2. Context Management
-
-Optimize context window usage:
+**3. Custom Prompts:**
 ```typescript
-// Configure in .env
-MAX_CONTEXT_LENGTH=8192  # For models supporting larger contexts
-
-// Implement context truncation
-function truncateContext(messages, maxTokens) {
-  // Keep most recent messages within token limit
-  return messages.slice(-maxTokens);
+// Add to src/prompts/prompt-manager.ts
+{
+  name: 'code_reviewer',
+  description: 'Review code for best practices',
+  template: `Review this code for:
+    1. Security issues
+    2. Performance problems
+    3. Best practices
+    Code: {{code}}`,
 }
 ```
 
-### 3. Caching Strategy
+## 📊 Real-World Examples
 
-Implement response caching for repeated queries:
-```env
-CACHE_ENABLED=true
-CACHE_TTL=3600  # 1 hour
-CACHE_MAX_SIZE=100  # Maximum cached responses
+### Example 1: Local Document Analysis System
+
+```typescript
+// Analyze confidential documents without cloud exposure
+const analyzer = {
+  async analyzeDocument(filepath: string) {
+    // Read document locally
+    const content = await toolManager.execute('read_file', { path: filepath });
+    
+    // Analyze with Llama
+    const analysis = await llamaService.complete({
+      prompt: `Analyze this document for key insights: ${content}`,
+      temperature: 0.3, // Low temperature for factual analysis
+    });
+    
+    // Save results locally
+    await toolManager.execute('write_file', {
+      path: 'analysis_results.json',
+      content: JSON.stringify(analysis),
+    });
+  }
+};
 ```
 
-### 4. Load Balancing
+### Example 2: Code Generation Pipeline
 
-Run multiple instances for high throughput:
-```bash
-# Instance 1
-PORT=3000 LLAMA_MODEL_NAME=llama2:7b npm start
-
-# Instance 2  
-PORT=3001 LLAMA_MODEL_NAME=llama2:7b npm start
-
-# Use a load balancer (nginx) to distribute requests
+```typescript
+// Generate and test code locally
+const codeGenerator = {
+  async generateAndTest(requirements: string) {
+    // Generate code with CodeLlama
+    process.env.LLAMA_MODEL_NAME = 'codellama:latest';
+    const code = await llamaService.complete({
+      prompt: `Generate Python code for: ${requirements}`,
+    });
+    
+    // Test the generated code
+    const result = await toolManager.execute('execute_code', {
+      language: 'python',
+      code: code,
+      timeout: 5000,
+    });
+    
+    return { code, testResult: result };
+  }
+};
 ```
 
-### 5. Custom Model Integration
+### Example 3: Custom Knowledge Base
 
-Add support for custom/fine-tuned models:
-
-1. Create your modelfile:
-```dockerfile
-# Modelfile
-FROM llama2:7b
-PARAMETER temperature 0.7
-PARAMETER top_p 0.9
-SYSTEM "You are a specialized assistant for scientific research."
+```typescript
+// Build a local RAG system
+const knowledgeBase = {
+  async queryKnowledge(question: string) {
+    // Search local documents
+    const files = await toolManager.execute('list_files', {
+      path: './knowledge_base',
+      recursive: true,
+    });
+    
+    // Read relevant files
+    const contents = await Promise.all(
+      files.map(f => toolManager.execute('read_file', { path: f }))
+    );
+    
+    // Generate answer with context
+    return await llamaService.complete({
+      prompt: `Context: ${contents.join('\n')}\nQuestion: ${question}`,
+      temperature: 0.3,
+    });
+  }
+};
 ```
 
-2. Create the model:
-```bash
-ollama create my-custom-model -f Modelfile
-```
+## 🚀 Performance Optimization
 
-3. Use in MCP:
-```env
-LLAMA_MODEL_NAME=my-custom-model:latest
-```
+### Speed Optimization Tips
+
+1. **Model Selection:**
+   - Use smaller models for simple tasks
+   - Reserve large models for complex reasoning
+   - Consider quantized models for better speed/quality trade-off
+
+2. **Caching Strategy:**
+   ```typescript
+   // Enable response caching
+   const cache = new Map();
+   
+   async function cachedComplete(prompt: string) {
+     const key = hash(prompt);
+     if (cache.has(key)) return cache.get(key);
+     
+     const result = await llamaService.complete({ prompt });
+     cache.set(key, result);
+     return result;
+   }
+   ```
+
+3. **Batch Processing:**
+   ```typescript
+   // Process multiple requests in parallel
+   const results = await Promise.all(
+     prompts.map(p => llamaService.complete({ prompt: p }))
+   );
+   ```
+
+4. **Context Management:**
+   ```typescript
+   // Optimize context window usage
+   function truncateContext(text: string, maxTokens: number = 4096) {
+     // Smart truncation preserving important information
+     return text.slice(-maxTokens * 4); // Approximate
+   }
+   ```
+
+### Memory Optimization
+
+1. **Model Loading:**
+   ```bash
+   # Load models on demand
+   ollama run llama3:latest --keep-alive 0  # Unload when idle
+   ```
+
+2. **Garbage Collection:**
+   ```javascript
+   // Force garbage collection (if --expose-gc flag is set)
+   if (global.gc) {
+     setInterval(() => {
+       global.gc();
+     }, 60000); // Every minute
+   }
+   ```
+
+3. **Stream Processing:**
+   ```typescript
+   // Use streaming to reduce memory footprint
+   const stream = await llamaService.complete({
+     prompt: "Large prompt...",
+     stream: true,
+   });
+   
+   for await (const chunk of stream) {
+     process.stdout.write(chunk);
+   }
+   ```
 
 ## 🔧 Troubleshooting
 
 ### Common Issues and Solutions
 
-#### Issue 1: "Model not found"
-```bash
-# Check available models
-ollama list
+| Issue | Cause | Solution |
+|-------|-------|----------|
+| **"Ollama not found"** | Ollama not installed | Run `curl -fsSL https://ollama.com/install.sh \| sh` |
+| **"Model not found"** | Model not pulled | Run `ollama pull llama3:latest` |
+| **"Out of memory"** | Model too large | Use smaller model or add more RAM |
+| **"Connection refused"** | Ollama not running | Start with `ollama serve` |
+| **"Timeout error"** | Slow generation | Increase `REQUEST_TIMEOUT_MS` |
+| **"Permission denied"** | File access restricted | Check `FILE_SYSTEM_BASE_PATH` |
+| **"Tool not found"** | Tool not registered | Check tool registration in tool-manager.ts |
 
-# Pull the model
-ollama pull llama2:7b
+### Debug Mode
 
-# Verify model name in .env matches exactly
-```
-
-#### Issue 2: "Connection refused"
-```bash
-# Ensure Ollama is running
-ollama serve
-
-# Check Ollama is listening
-curl http://localhost:11434/api/tags
-
-# Verify LLAMA_API_URL in .env
-```
-
-#### Issue 3: "Out of memory"
-```bash
-# Use a smaller model
-LLAMA_MODEL_NAME=llama2:7b npm start
-
-# Reduce context length
-MAX_CONTEXT_LENGTH=2048 npm start
-
-# Limit concurrent requests
-MAX_CONCURRENT_REQUESTS=1 npm start
-```
-
-#### Issue 4: "Slow responses"
-```bash
-# Enable GPU acceleration (if available)
-ollama serve --gpu
-
-# Use smaller model
-# Reduce token generation limit
-# Enable caching
-```
-
-#### Issue 5: "MCP not showing in Claude"
-1. Verify config file path is correct
-2. Use absolute paths in configuration
-3. Check logs: `tail -f logs/combined.log`
-4. Restart Claude Desktop completely
-5. Test with simple config first
-
-### Debug Commands
+Enable comprehensive debugging:
 
 ```bash
-# Test Ollama connection
-curl http://localhost:11434/api/generate -d '{
-  "model": "llama2:7b",
-  "prompt": "Hello"
-}'
+# In .env file
+MCP_LOG_LEVEL=debug
+NODE_ENV=development
 
-# Check MCP server health
-curl http://localhost:3000/health
+# Run with debug output
+DEBUG=* npm run dev
 
-# View detailed logs
-MCP_LOG_LEVEL=debug npm start 2>&1 | tee debug.log
-
-# Monitor system resources
-watch -n 1 'ollama ps && echo "---" && ps aux | grep node'
+# Check logs
+tail -f logs/combined.log
+tail -f logs/error.log
 ```
 
-## ⚡ Performance Optimization
+### Health Checks
 
-### Model-Specific Optimizations
-
-#### For 7B Models
-```env
-TEMPERATURE=0.7
-TOP_K=40
-MAX_CONTEXT_LENGTH=4096
-REQUEST_TIMEOUT_MS=30000
-```
-
-#### For 13B Models
-```env
-TEMPERATURE=0.6
-TOP_K=50
-MAX_CONTEXT_LENGTH=4096
-REQUEST_TIMEOUT_MS=60000
-```
-
-#### For 70B Models
-```env
-TEMPERATURE=0.5
-TOP_K=30
-MAX_CONTEXT_LENGTH=2048
-REQUEST_TIMEOUT_MS=120000
-```
-
-### System Optimizations
-
-#### 1. CPU Optimization
-```bash
-# Use all CPU cores
-export OLLAMA_NUM_THREADS=$(nproc)
-
-# For Apple Silicon
-export OLLAMA_NUM_THREADS=$(sysctl -n hw.ncpu)
-```
-
-#### 2. Memory Management
-```bash
-# Increase Node.js memory limit
-node --max-old-space-size=8192 dist/index.js
-
-# Monitor memory usage
-watch -n 1 free -h
-```
-
-#### 3. Disk I/O Optimization
-```bash
-# Use SSD for model storage
-mkdir -p /ssd/ollama/models
-export OLLAMA_MODELS=/ssd/ollama/models
-```
-
-### Benchmarking Tools
-
-Create `performance-test.js`:
-```javascript
-const { performance } = require('perf_hooks');
-
-async function measureLatency(prompt, iterations = 10) {
-  const latencies = [];
+```typescript
+// Add health check endpoint
+async function healthCheck() {
+  const checks = {
+    ollama: await checkOllama(),
+    model: await checkModel(),
+    tools: toolManager.getTools().length > 0,
+    memory: process.memoryUsage(),
+  };
   
-  for (let i = 0; i < iterations; i++) {
-    const start = performance.now();
-    await queryModel(prompt);
-    const end = performance.now();
-    latencies.push(end - start);
-  }
-  
-  const avg = latencies.reduce((a, b) => a + b) / latencies.length;
-  const min = Math.min(...latencies);
-  const max = Math.max(...latencies);
-  
-  console.log(`Average: ${avg}ms, Min: ${min}ms, Max: ${max}ms`);
+  return {
+    status: Object.values(checks).every(v => v) ? 'healthy' : 'degraded',
+    checks,
+  };
 }
 ```
 
 ## 🔒 Security Best Practices
 
-### 1. Sandboxing Code Execution
-```env
-# Disable by default
-ENABLE_CODE_EXECUTION=false
+### 1. Secure Configuration
 
-# If enabled, use restricted environment
-CODE_EXECUTION_TIMEOUT=5000
-CODE_EXECUTION_MAX_MEMORY=100MB
-```
-
-### 2. File System Protection
-```env
-# Restrict file access to specific directory
-FILE_SYSTEM_BASE_PATH=/home/user/safe-directory
-FILE_SYSTEM_READONLY=false
-```
-
-### 3. API Security
-```env
-# Enable authentication
+```bash
+# Use environment variables for sensitive data
+MCP_API_KEY=$(openssl rand -hex 32)
 MCP_ENABLE_AUTH=true
-MCP_API_KEY=generate-strong-key-here
 
-# Rate limiting
-RATE_LIMIT_REQUESTS=100
-RATE_LIMIT_WINDOW=60000
+# Restrict file access
+FILE_SYSTEM_BASE_PATH=/safe/directory
+ENABLE_CODE_EXECUTION=false  # Unless absolutely needed
 ```
 
-### 4. Input Validation
+### 2. Network Security
+
 ```typescript
-// All inputs are validated with Zod schemas
-const schema = z.object({
-  prompt: z.string().max(10000),
-  temperature: z.number().min(0).max(2)
-});
+// Implement rate limiting
+const rateLimit = new Map();
+
+function checkRateLimit(clientId: string): boolean {
+  const requests = rateLimit.get(clientId) || 0;
+  if (requests > 100) return false; // 100 requests per minute
+  rateLimit.set(clientId, requests + 1);
+  return true;
+}
 ```
 
-### 5. Secure Configuration
-```bash
-# Use environment variables for secrets
-export MCP_API_KEY=$(cat /secure/location/api-key)
+### 3. Input Validation
 
-# Restrict file permissions
-chmod 600 .env
-chmod 700 dist/
-```
-
-## 📊 Monitoring & Analytics
-
-### Setting Up Monitoring
-
-#### 1. Prometheus Metrics
 ```typescript
-// Add to src/monitoring/metrics.ts
-import { register, Counter, Histogram } from 'prom-client';
-
-export const requestCounter = new Counter({
-  name: 'mcp_requests_total',
-  help: 'Total number of MCP requests'
-});
-
-export const requestDuration = new Histogram({
-  name: 'mcp_request_duration_seconds',
-  help: 'MCP request duration'
-});
+// Validate all inputs
+const SafePathSchema = z.string().refine(
+  path => !path.includes('..') && path.startsWith(BASE_PATH),
+  'Invalid path'
+);
 ```
 
-#### 2. Health Checks
+### 4. Audit Logging
+
 ```typescript
-// Add health endpoint
-app.get('/health', (req, res) => {
-  res.json({
-    status: 'healthy',
-    model: LLAMA_MODEL_NAME,
-    uptime: process.uptime()
+// Log all operations for audit
+function auditLog(operation: string, user: string, details: any) {
+  logger.info('AUDIT', {
+    timestamp: new Date().toISOString(),
+    operation,
+    user,
+    details,
   });
-});
-```
-
-#### 3. Logging Analytics
-```bash
-# Parse logs for metrics
-grep "tool execution" logs/*.log | wc -l  # Tool usage count
-grep "ERROR" logs/*.log | tail -20        # Recent errors
-awk '/response time/ {sum+=$5; count++} END {print sum/count}' logs/*.log  # Avg response time
-```
-
-## 📚 API Reference
-
-### MCP Protocol Endpoints
-
-#### `/tools` - List Available Tools
-```typescript
-interface ToolsResponse {
-  tools: Array<{
-    name: string;
-    description: string;
-    inputSchema: JSONSchema;
-  }>;
-}
-```
-
-#### `/prompts` - List Available Prompts
-```typescript
-interface PromptsResponse {
-  prompts: Array<{
-    name: string;
-    description: string;
-    arguments: Array<{
-      name: string;
-      required: boolean;
-    }>;
-  }>;
-}
-```
-
-#### `/resources` - List Available Resources
-```typescript
-interface ResourcesResponse {
-  resources: Array<{
-    uri: string;
-    name: string;
-    description: string;
-    mimeType: string;
-  }>;
-}
-```
-
-#### `/completion` - Generate Completion
-```typescript
-interface CompletionRequest {
-  prompt?: string;
-  messages?: Message[];
-  temperature?: number;
-  maxTokens?: number;
-  stream?: boolean;
-}
-
-interface CompletionResponse {
-  completion: string;
-  model: string;
-  stopReason: 'stop' | 'length' | 'error';
-  usage?: {
-    promptTokens: number;
-    completionTokens: number;
-  };
 }
 ```
 
 ## 🤝 Contributing
 
+We welcome contributions! Here's how to get started:
+
 ### Development Setup
 
-1. Fork the repository
-2. Create a feature branch
-3. Install development dependencies:
 ```bash
-npm install --save-dev
-```
+# Fork and clone
+git clone https://github.com/YOUR_USERNAME/llama4-maverick-mcp.git
+cd llama4-maverick-mcp
 
-4. Run tests:
-```bash
+# Install dev dependencies
+npm install
+
+# Run in development mode
+npm run dev
+
+# Run tests
 npm test
-npm run test:coverage
-```
 
-5. Run linting:
-```bash
+# Lint and format
 npm run lint
 npm run format
 ```
 
-### Adding New Features
+### Contribution Guidelines
 
-#### Adding a New Tool
+1. **Code Style**: Follow TypeScript best practices
+2. **Documentation**: Update README for new features
+3. **Tests**: Add tests for new functionality
+4. **Commits**: Use conventional commits
+5. **Pull Requests**: Describe changes clearly
 
-1. Create tool file in `src/tools/`
-2. Implement tool logic
-3. Register in `tool-manager.ts`
-4. Add tests in `tests/tools/`
-5. Update documentation
+### Areas for Contribution
 
-#### Adding a New Prompt
-
-1. Add to `prompt-manager.ts`
-2. Define template and parameters
-3. Add examples to documentation
-4. Test with various inputs
-
-### Code Style Guide
-
-- Use TypeScript for type safety
-- Follow ESLint configuration
-- Write comprehensive tests
-- Document all public APIs
-- Use meaningful variable names
-- Add error handling
+- 🛠️ New tools and integrations
+- 📝 Documentation improvements
+- 🐛 Bug fixes
+- 🚀 Performance optimizations
+- 🧪 Test coverage
+- 🌐 Internationalization
 
 ## 📄 License
 
-MIT License - See [LICENSE](LICENSE) file for details
+MIT License - See [LICENSE](LICENSE) file
+
+## 👨‍💻 Author
+
+**Yobie Benjamin**  
+Version 0.9  
+August 1, 2025
 
 ## 🙏 Acknowledgments
 
-- [Anthropic](https://anthropic.com) - MCP Protocol specification
-- [Ollama](https://ollama.ai) - Local model hosting
-- [Meta AI](https://ai.meta.com) - Llama models
-- Community contributors
+- Anthropic for the MCP protocol specification
+- Ollama team for local model hosting
+- Meta for Llama models
+- Open source community for invaluable contributions
 
-## 📞 Support & Community
+## 📞 Support
 
-### Getting Help
-
-- **Documentation**: This README and inline code comments
-- **Issues**: [GitHub Issues](https://github.com/yourusername/llama4-maverick-mcp/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/yourusername/llama4-maverick-mcp/discussions)
-- **Discord**: [Join our Discord](https://discord.gg/your-invite)
-
-### Reporting Issues
-
-When reporting issues, please include:
-1. System information (OS, Node version, Ollama version)
-2. Model being used
-3. Complete error messages
-4. Steps to reproduce
-5. Relevant configuration
-
-## 🚀 Roadmap
-
-### Version 1.1 (Current)
-- ✅ Basic MCP implementation
-- ✅ Ollama integration
-- ✅ Core tools
-- ✅ Streaming support
-
-### Version 1.2 (Q1 2024)
-- [ ] Vision model support
-- [ ] Advanced caching
-- [ ] Plugin system
-- [ ] Web UI for configuration
-
-### Version 1.3 (Q2 2024)
-- [ ] Multi-model routing
-- [ ] Conversation memory
-- [ ] RAG implementation
-- [ ] Fine-tuning integration
-
-### Version 2.0 (Future)
-- [ ] Distributed processing
-- [ ] Model quantization support
-- [ ] Advanced monitoring dashboard
-- [ ] Enterprise features
-
-## 🎯 Quick Start Checklist
-
-- [ ] Install Node.js 18+
-- [ ] Install Ollama
-- [ ] Pull a Llama model
-- [ ] Clone this repository
-- [ ] Run `./setup.sh`
-- [ ] Configure `.env`
-- [ ] Build with `npm run build`
-- [ ] Start with `npm start`
-- [ ] Configure Claude Desktop
-- [ ] Test integration
-- [ ] Experiment with tools
-- [ ] Customize for your needs
+- **GitHub Issues**: [Report bugs or request features](https://github.com/yobieben/llama4-maverick-mcp/issues)
+- **Discussions**: [Community forum](https://github.com/yobieben/llama4-maverick-mcp/discussions)
+- **Documentation**: [Full docs](https://github.com/yobieben/llama4-maverick-mcp/wiki)
 
 ---
 
-**Made with ❤️ for the AI experimentation community**
-
-**Version**: 1.1.0 | **Last Updated**: November 2024 | **Status**: Production Ready
+**Ready to revolutionize your AI workflow?** Start experimenting with Llama 4 Maverick MCP today! 🦙🚀
